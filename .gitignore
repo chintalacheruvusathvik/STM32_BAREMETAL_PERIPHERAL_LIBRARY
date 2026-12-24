@@ -1,0 +1,14 @@
+# CubeIDE workspace data and build output
+.metadata/
+Debug/
+Release/
+
+# Python environment, editor settings
+tools/venv/
+tools/.idea/
+__pycache__/
+
+# Course notes and ST reference files (not part of this repo)
+course-src/
+New/docs/
+st-reference/
