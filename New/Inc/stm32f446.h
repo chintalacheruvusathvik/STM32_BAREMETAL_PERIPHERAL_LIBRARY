@@ -21,7 +21,7 @@
 #define EXTI_BASE 0x40013C00UL
 #define NVIC_BASE 0xE000E100UL
 #define SCB_BASE 0xE000ED00UL
-
+#define USART2_BASE 0x40004400UL
 typedef struct {
     volatile uint32_t MODER;    /* 0x00 */
     volatile uint32_t OTYPER;   /* 0x04 */
@@ -120,6 +120,17 @@ typedef struct {
     volatile uint32_t BFAR;         /* 0x38 */
 } SCB_TypeDef;
 
+typedef struct {
+    volatile uint32_t SR;           /* 0x00 status        */
+    volatile uint32_t DR;           /* 0x04 data          */
+    volatile uint32_t BRR;          /* 0x08 baud rate     */
+    volatile uint32_t CR1;          /* 0x0C control       */
+    volatile uint32_t CR2;          /* 0x10 */
+    volatile uint32_t CR3;          /* 0x14 */
+    volatile uint32_t GTPR;         /* 0x18 */
+} USART_TypeDef;
+
+
 /* Build fails if the layout is wrong */
 _Static_assert(offsetof(GPIO_TypeDef, ODR)    == 0x14, "GPIO ODR offset");
 _Static_assert(offsetof(GPIO_TypeDef, AFR[1]) == 0x24, "GPIO AFRH offset");
@@ -131,6 +142,7 @@ _Static_assert(offsetof(SYSCFG_TypeDef, EXTICR[3]) == 0x14, "SYSCFG EXTICR4 offs
 _Static_assert(offsetof(EXTI_TypeDef, PR) == 0x14, "EXTI PR offset");
 _Static_assert(offsetof(NVIC_TypeDef, IPR) == 0x300, "NVIC IPR offset");
 _Static_assert(offsetof(SCB_TypeDef, BFAR) == 0x38, "SCB BFAR offset");
+_Static_assert(offsetof(USART_TypeDef,GTPR) == 0x18, "UART GTPR offset");
 
 /* Place each layout at its base address */
 #define GPIOA  ((GPIO_TypeDef *)GPIOA_BASE)
@@ -142,7 +154,7 @@ _Static_assert(offsetof(SCB_TypeDef, BFAR) == 0x38, "SCB BFAR offset");
 #define SYSCFG ((SYSCFG_TypeDef *)SYSCFG_BASE)
 #define EXTI   ((EXTI_TypeDef *)EXTI_BASE)
 #define NVIC   ((NVIC_TypeDef *)NVIC_BASE)
-
+#define USART2 ((USART_TypeDef *)USART2_BASE)
 /* Bit masks (your Part C answers) */
 #define RCC_AHB1ENR_GPIOAEN   (1U << 0)
 #define RCC_AHB1ENR_GPIOCEN   (1U << 2)
@@ -208,5 +220,13 @@ _Static_assert(offsetof(SCB_TypeDef, BFAR) == 0x38, "SCB BFAR offset");
 #define SCB ((SCB_TypeDef *)SCB_BASE)
 #define SCB_CCR_DIV_0_TRP (1U << 4)
 
+/* USART_SR */
+#define USART_SR_RXNE  (1U << 5)       /* a character has arrived     */
+#define USART_SR_TXE   (1U << 7)       /* room for the next character */
+
+/* USART_CR1 */
+#define USART_CR1_RE   (1U << 2)       /* receiver on    */
+#define USART_CR1_TE   (1U << 3)       /* transmitter on */
+#define USART_CR1_UE   (1U << 13)      /* USART on       */
 
 #endif /* STM32F446_H_ */

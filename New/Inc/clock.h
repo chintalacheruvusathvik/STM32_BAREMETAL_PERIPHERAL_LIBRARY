@@ -8,6 +8,7 @@
 #ifndef CLOCK_H_
 #define CLOCK_H_
 #define SYSCLK_HZ 180000000UL
+#define PCLK1_HZ  45000000UL     /* APB1: SYSCLK / 4 */
 
 typedef enum {
 	CLOCK_OK,

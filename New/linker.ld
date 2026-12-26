@@ -7,6 +7,7 @@ MEMORY
 }
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);
+_Min_Stack_Size = 0x400;        /* 1 KB kept free for the stack */
 
 SECTIONS
 {
@@ -57,5 +58,6 @@ SECTIONS
 			_ebss = .;
 			
 		}  > RAM
-		
+	
+		_end =.;
 }

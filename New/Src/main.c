@@ -5,21 +5,58 @@
  *      Author: SATHVIK
  *
  *  Each button press switches the blink between slow and fast.
+ *  The PC can do it too, over the serial port:
+ *    s = slow, f = fast, ? = status, n = number test, anything else is echoed.
  *  LED solid on = a setup step failed.
  */
 
+#include <stdio.h>
 #include "stm32f446.h"
 #include "clock.h"
 #include "systick.h"
 #include "gpio.h"
 #include "button.h"
-#include "fault.h"          /* with the other includes */
+#include "fault.h"
 #include "crash.h"
+#include "uart.h"
 
 #define LED_PORT  GPIOA
 #define LED_PIN   5U
 #define SLOW_MS   500U
 #define FAST_MS   100U
+#define BAUD      115200U
+
+/* Prints numbers with our own code, not printf */
+static void number_test(void)
+{
+    uart_write_number(0U);
+    uart_write(" ");
+    uart_write_number(7U);
+    uart_write(" ");
+    uart_write_number(10U);
+    uart_write(" ");
+    uart_write_number(4294967295U);
+    uart_write("\r\n");
+}
+
+/* Does what one character asks for. Can change the blink period. */
+static void handle_command(char c, uint32_t *period)
+{
+    if (c == 's') {
+        *period = SLOW_MS;
+        printf("slow\n");
+    } else if (c == 'f') {
+        *period = FAST_MS;
+        printf("fast\n");
+    } else if (c == '?') {
+        printf("presses %lu, period %lu ms, up %lu ms\n",
+               button_presses(), *period, millis());
+    } else if (c == 'n') {
+        number_test();
+    } else {
+        uart_write_char(c);
+    }
+}
 
 int main(void)
 {
@@ -30,27 +67,32 @@ int main(void)
     };
 
     /* 1. Set everything up */
-    fault_init();           /* first, before clock_init_180mhz() */
-    clock_status_t   status = clock_init_180mhz();
-    systick_status_t tick   = systick_init(SYSCLK_HZ);
-    gpio_status_t    led_ok = gpio_init(&led);
-    gpio_status_t    btn_ok = button_init();
+    fault_init();
+    clock_status_t   status  = clock_init_180mhz();
+    systick_status_t tick    = systick_init(SYSCLK_HZ);
+    gpio_status_t    led_ok  = gpio_init(&led);
+    gpio_status_t    btn_ok  = button_init();
+    uart_status_t    uart_ok = uart_init(PCLK1_HZ, BAUD);
 
     /* 2. Anything failed? LED solid on, stop here */
     if ((status != CLOCK_OK) || (tick != SYSTICK_OK) ||
-        (led_ok != GPIO_OK) || (btn_ok != GPIO_OK)) {
+        (led_ok != GPIO_OK) || (btn_ok != GPIO_OK) || (uart_ok != UART_OK)) {
         gpio_write(LED_PORT, LED_PIN, 1U);
         while (1) {
         }
     }
+
+    setvbuf(stdout, NULL, _IONBF, 0);   /* printf: send at once, no buffer */
+    printf("\nBare-metal F446RE ready\n");
 
     uint32_t period      = SLOW_MS;     /* current blink speed         */
     uint32_t last_toggle = millis();    /* when the LED last changed   */
     uint32_t seen        = 0U;          /* presses already dealt with  */
 
     while (1) {
+        crash_poll();       /* does nothing unless the PC asks for a crash */
+
         /* 3. A new press? Switch speed */
-    	crash_poll();
         if (button_presses() != seen) {
             seen++;
             if (period == SLOW_MS) {
@@ -58,9 +100,16 @@ int main(void)
             } else {
                 period = SLOW_MS;
             }
+            printf("press %lu\n", seen);
         }
 
-        /* 4. Time to toggle? */
+        /* 4. A character from the PC? */
+        char c;
+        if (uart_read_char(&c) != 0U) {
+            handle_command(c, &period);
+        }
+
+        /* 5. Time to toggle? */
         if ((millis() - last_toggle) >= period) {
             last_toggle = millis();
             gpio_toggle(LED_PORT, LED_PIN);
