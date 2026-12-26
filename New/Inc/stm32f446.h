@@ -17,6 +17,9 @@
 #define FLASH_BASE  0x40023C00UL
 #define PWR_BASE    0x40007000UL
 #define SYSTICK_BASE 0xE000E010UL
+#define SYSCFG_BASE 0x40013800UL
+#define EXTI_BASE 0x40013C00UL
+#define NVIC_BASE 0xE000E100UL
 
 typedef struct {
     volatile uint32_t MODER;    /* 0x00 */
@@ -70,6 +73,36 @@ typedef struct{
 	volatile uint32_t VAL;
 	volatile uint32_t CALIB;
 }SYSTICK_TypeDef;
+
+typedef struct{
+	volatile uint32_t MEMRMP;
+	volatile uint32_t PMC;
+	volatile uint32_t EXTICR[4];
+}SYSCFG_TypeDef;
+
+typedef struct{
+	volatile uint32_t IMR;
+	volatile uint32_t EMR;
+	volatile uint32_t RTSR;
+	volatile uint32_t FTSR;
+	volatile uint32_t SWIER;
+	volatile uint32_t PR;
+}EXTI_TypeDef;
+
+typedef struct {
+    volatile uint32_t ISER[8];      /* 0x000 enable         */
+    uint32_t          RESERVED0[24];
+    volatile uint32_t ICER[8];      /* 0x080 disable        */
+    uint32_t          RESERVED1[24];
+    volatile uint32_t ISPR[8];      /* 0x100 set pending    */
+    uint32_t          RESERVED2[24];
+    volatile uint32_t ICPR[8];      /* 0x180 clear pending  */
+    uint32_t          RESERVED3[24];
+    volatile uint32_t IABR[8];      /* 0x200 active         */
+    uint32_t          RESERVED4[56];
+    volatile uint8_t  IPR[240];     /* 0x300 priority, one BYTE per IRQ */
+} NVIC_TypeDef;
+
 /* Build fails if the layout is wrong */
 _Static_assert(offsetof(GPIO_TypeDef, ODR)    == 0x14, "GPIO ODR offset");
 _Static_assert(offsetof(GPIO_TypeDef, AFR[1]) == 0x24, "GPIO AFRH offset");
@@ -77,6 +110,10 @@ _Static_assert(offsetof(RCC_TypeDef, AHB1ENR) == 0x30, "RCC AHB1ENR offset");
 _Static_assert(offsetof(RCC_TypeDef, APB1ENR) == 0x40, "RCC APB1ENR offset");
 _Static_assert(offsetof(FLASH_TypeDef, OPTCR) == 0x14, "FLASH OPTCR offset");
 _Static_assert(offsetof(SYSTICK_TypeDef,LOAD) ==0x04, "SYSTICK LOAD offset");
+_Static_assert(offsetof(SYSCFG_TypeDef, EXTICR[3]) == 0x14, "SYSCFG EXTICR4 offset");
+_Static_assert(offsetof(EXTI_TypeDef, PR) == 0x14, "EXTI PR offset");
+_Static_assert(offsetof(NVIC_TypeDef, IPR) == 0x300, "NVIC IPR offset");
+
 /* Place each layout at its base address */
 #define GPIOA  ((GPIO_TypeDef *)GPIOA_BASE)
 #define GPIOC  ((GPIO_TypeDef *)GPIOC_BASE)
@@ -84,6 +121,9 @@ _Static_assert(offsetof(SYSTICK_TypeDef,LOAD) ==0x04, "SYSTICK LOAD offset");
 #define PWR    ((PWR_TypeDef *)PWR_BASE)
 #define FLASH  ((FLASH_TypeDef * )FLASH_BASE)
 #define SYSTICK ((SYSTICK_TypeDef *)SYSTICK_BASE)
+#define SYSCFG ((SYSCFG_TypeDef *)SYSCFG_BASE)
+#define EXTI   ((EXTI_TypeDef *)EXTI_BASE)
+#define NVIC   ((NVIC_TypeDef *)NVIC_BASE)
 
 /* Bit masks (your Part C answers) */
 #define RCC_AHB1ENR_GPIOAEN   (1U << 0)
@@ -143,6 +183,9 @@ _Static_assert(offsetof(SYSTICK_TypeDef,LOAD) ==0x04, "SYSTICK LOAD offset");
 
 /* SysTick LOAD: the largest value that fits in 24 bits */
 #define SYSTICK_LOAD_MAX        0x00FFFFFFUL
+
+#define RCC_APB2ENR_SYSCFGEN   (1U << 14)
+#define EXTI15_10_IRQn         40U
 
 
 #endif /* STM32F446_H_ */

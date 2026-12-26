@@ -4,7 +4,7 @@
  *  Created on: 24-Dec-2026
  *      Author: SATHVIK
  *
- *  Button held = fast blink, released = slow blink.
+ *  Each button press switches the blink between slow and fast.
  *  LED solid on = a setup step failed.
  */
 
@@ -12,33 +12,28 @@
 #include "clock.h"
 #include "systick.h"
 #include "gpio.h"
+#include "button.h"
 
-#define LED_PORT     GPIOA
-#define LED_PIN      5U
-#define BUTTON_PORT  GPIOC
-#define BUTTON_PIN   13U
+#define LED_PORT  GPIOA
+#define LED_PIN   5U
+#define SLOW_MS   500U
+#define FAST_MS   100U
 
 int main(void)
 {
-    /* 1. Fill in one form per pin. Anything not listed is 0 */
     const gpio_config_t led = {
         .port = LED_PORT,
         .pin  = LED_PIN,
         .mode = GPIO_MODE_OUTPUT,
     };
-    const gpio_config_t button = {
-        .port = BUTTON_PORT,
-        .pin  = BUTTON_PIN,
-        .mode = GPIO_MODE_INPUT,
-    };
 
-    /* 2. Set everything up */
+    /* 1. Set everything up */
     clock_status_t   status = clock_init_180mhz();
     systick_status_t tick   = systick_init(SYSCLK_HZ);
     gpio_status_t    led_ok = gpio_init(&led);
-    gpio_status_t    btn_ok = gpio_init(&button);
+    gpio_status_t    btn_ok = button_init();
 
-    /* 3. Anything failed? LED solid on, stop here */
+    /* 2. Anything failed? LED solid on, stop here */
     if ((status != CLOCK_OK) || (tick != SYSTICK_OK) ||
         (led_ok != GPIO_OK) || (btn_ok != GPIO_OK)) {
         gpio_write(LED_PORT, LED_PIN, 1U);
@@ -46,13 +41,25 @@ int main(void)
         }
     }
 
-    /* 4. Blink. The button picks the speed */
+    uint32_t period      = SLOW_MS;     /* current blink speed         */
+    uint32_t last_toggle = millis();    /* when the LED last changed   */
+    uint32_t seen        = 0U;          /* presses already dealt with  */
+
     while (1) {
-        gpio_toggle(LED_PORT, LED_PIN);
-        if (gpio_read(BUTTON_PORT, BUTTON_PIN) == 0U) {   /* 0 = pressed */
-            delay_ms(100U);
-        } else {
-            delay_ms(500U);
+        /* 3. A new press? Switch speed */
+        if (button_presses() != seen) {
+            seen++;
+            if (period == SLOW_MS) {
+                period = FAST_MS;
+            } else {
+                period = SLOW_MS;
+            }
+        }
+
+        /* 4. Time to toggle? */
+        if ((millis() - last_toggle) >= period) {
+            last_toggle = millis();
+            gpio_toggle(LED_PORT, LED_PIN);
         }
     }
 }
