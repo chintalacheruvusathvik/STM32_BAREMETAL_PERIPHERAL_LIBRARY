@@ -20,6 +20,7 @@
 #define SYSCFG_BASE 0x40013800UL
 #define EXTI_BASE 0x40013C00UL
 #define NVIC_BASE 0xE000E100UL
+#define SCB_BASE 0xE000ED00UL
 
 typedef struct {
     volatile uint32_t MODER;    /* 0x00 */
@@ -103,6 +104,22 @@ typedef struct {
     volatile uint8_t  IPR[240];     /* 0x300 priority, one BYTE per IRQ */
 } NVIC_TypeDef;
 
+typedef struct {
+    volatile uint32_t CPUID;        /* 0x00 */
+    volatile uint32_t ICSR;         /* 0x04 */
+    volatile uint32_t VTOR;         /* 0x08 */
+    volatile uint32_t AIRCR;        /* 0x0C */
+    volatile uint32_t SCR;          /* 0x10 */
+    volatile uint32_t CCR;          /* 0x14 */
+    volatile uint8_t  SHPR[12];     /* 0x18 */
+    volatile uint32_t SHCSR;        /* 0x24 */
+    volatile uint32_t CFSR;         /* 0x28 */
+    volatile uint32_t HFSR;         /* 0x2C */
+    volatile uint32_t DFSR;         /* 0x30 */
+    volatile uint32_t MMFAR;        /* 0x34 */
+    volatile uint32_t BFAR;         /* 0x38 */
+} SCB_TypeDef;
+
 /* Build fails if the layout is wrong */
 _Static_assert(offsetof(GPIO_TypeDef, ODR)    == 0x14, "GPIO ODR offset");
 _Static_assert(offsetof(GPIO_TypeDef, AFR[1]) == 0x24, "GPIO AFRH offset");
@@ -113,6 +130,7 @@ _Static_assert(offsetof(SYSTICK_TypeDef,LOAD) ==0x04, "SYSTICK LOAD offset");
 _Static_assert(offsetof(SYSCFG_TypeDef, EXTICR[3]) == 0x14, "SYSCFG EXTICR4 offset");
 _Static_assert(offsetof(EXTI_TypeDef, PR) == 0x14, "EXTI PR offset");
 _Static_assert(offsetof(NVIC_TypeDef, IPR) == 0x300, "NVIC IPR offset");
+_Static_assert(offsetof(SCB_TypeDef, BFAR) == 0x38, "SCB BFAR offset");
 
 /* Place each layout at its base address */
 #define GPIOA  ((GPIO_TypeDef *)GPIOA_BASE)
@@ -186,6 +204,9 @@ _Static_assert(offsetof(NVIC_TypeDef, IPR) == 0x300, "NVIC IPR offset");
 
 #define RCC_APB2ENR_SYSCFGEN   (1U << 14)
 #define EXTI15_10_IRQn         40U
+
+#define SCB ((SCB_TypeDef *)SCB_BASE)
+#define SCB_CCR_DIV_0_TRP (1U << 4)
 
 
 #endif /* STM32F446_H_ */

@@ -13,6 +13,8 @@
 #include "systick.h"
 #include "gpio.h"
 #include "button.h"
+#include "fault.h"          /* with the other includes */
+#include "crash.h"
 
 #define LED_PORT  GPIOA
 #define LED_PIN   5U
@@ -28,6 +30,7 @@ int main(void)
     };
 
     /* 1. Set everything up */
+    fault_init();           /* first, before clock_init_180mhz() */
     clock_status_t   status = clock_init_180mhz();
     systick_status_t tick   = systick_init(SYSCLK_HZ);
     gpio_status_t    led_ok = gpio_init(&led);
@@ -47,6 +50,7 @@ int main(void)
 
     while (1) {
         /* 3. A new press? Switch speed */
+    	crash_poll();
         if (button_presses() != seen) {
             seen++;
             if (period == SLOW_MS) {
