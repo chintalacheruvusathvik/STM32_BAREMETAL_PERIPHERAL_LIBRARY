@@ -228,5 +228,8 @@ _Static_assert(offsetof(USART_TypeDef,GTPR) == 0x18, "UART GTPR offset");
 #define USART_CR1_RE   (1U << 2)       /* receiver on    */
 #define USART_CR1_TE   (1U << 3)       /* transmitter on */
 #define USART_CR1_UE   (1U << 13)      /* USART on       */
+#define USART_SR_ORE   (1U << 3)
+#define USART_CR1_RXNEIE (1U << 5)
+#define USART2_IRQn 38U
 
 #endif /* STM32F446_H_ */
