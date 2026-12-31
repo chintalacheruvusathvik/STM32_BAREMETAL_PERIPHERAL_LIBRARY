@@ -9,7 +9,7 @@
 #define CLOCK_H_
 #define SYSCLK_HZ 180000000UL
 #define PCLK1_HZ  45000000UL     /* APB1: SYSCLK / 4 */
-
+#define TIMCLK1_HZ 90000000UL
 typedef enum {
 	CLOCK_OK,
 	CLOCK_ERR_HSI,

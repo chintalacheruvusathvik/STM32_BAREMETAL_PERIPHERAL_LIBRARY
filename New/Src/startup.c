@@ -37,6 +37,7 @@ void PendSV_Handler(void) __attribute__((weak,alias("Default_Handler")));
 void SysTick_Handler(void) __attribute__((weak,alias("Default_Handler")));
 void EXTI15_10_IRQHandler(void) __attribute__((weak,alias("Default_Handler")));
 void USART2_IRQHandler(void) __attribute__((weak,alias("Default_Handler")));
+void TIM6_DAC_IRQHandler(void) __attribute__((weak,alias("Default_Handler")));
 
 void (* const vector_table[113])(void) __attribute__((section(".isr_vector"))) = {
     (void (*)(void))&_estack,   // 0  initial SP
@@ -53,7 +54,8 @@ void (* const vector_table[113])(void) __attribute__((section(".isr_vector"))) =
     PendSV_Handler,             // 14
     SysTick_Handler,            // 15
 	[16 + 40] = EXTI15_10_IRQHandler,   // 56: IRQ 40
-	[16+38] = USART2_IRQHandler
+	[16+38] = USART2_IRQHandler,
+	[16+54] =  TIM6_DAC_IRQHandler
 };
 
 

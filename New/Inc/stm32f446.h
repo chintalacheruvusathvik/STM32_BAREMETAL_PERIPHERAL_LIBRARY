@@ -22,6 +22,9 @@
 #define NVIC_BASE 0xE000E100UL
 #define SCB_BASE 0xE000ED00UL
 #define USART2_BASE 0x40004400UL
+#define TIM2_BASE 0x40000000UL
+#define TIM6_BASE 0x40001000UL
+
 typedef struct {
     volatile uint32_t MODER;    /* 0x00 */
     volatile uint32_t OTYPER;   /* 0x04 */
@@ -130,6 +133,26 @@ typedef struct {
     volatile uint32_t GTPR;         /* 0x18 */
 } USART_TypeDef;
 
+typedef struct {
+    volatile uint32_t CR1;          /* 0x00 control            */
+    volatile uint32_t CR2;          /* 0x04 */
+    volatile uint32_t SMCR;         /* 0x08 */
+    volatile uint32_t DIER;         /* 0x0C interrupt enable   */
+    volatile uint32_t SR;           /* 0x10 status             */
+    volatile uint32_t EGR;          /* 0x14 event generation   */
+    volatile uint32_t CCMR1;        /* 0x18 channel 1-2 mode   */
+    volatile uint32_t CCMR2;        /* 0x1C channel 3-4 mode   */
+    volatile uint32_t CCER;         /* 0x20 channel enable     */
+    volatile uint32_t CNT;          /* 0x24 the counter        */
+    volatile uint32_t PSC;          /* 0x28 prescaler          */
+    volatile uint32_t ARR;          /* 0x2C auto-reload        */
+    uint32_t          RESERVED0;    /* 0x30 gap                */
+    volatile uint32_t CCR1;         /* 0x34 channel 1 compare  */
+    volatile uint32_t CCR2;         /* 0x38 */
+    volatile uint32_t CCR3;         /* 0x3C */
+    volatile uint32_t CCR4;         /* 0x40 */
+} TIM_TypeDef;
+
 
 /* Build fails if the layout is wrong */
 _Static_assert(offsetof(GPIO_TypeDef, ODR)    == 0x14, "GPIO ODR offset");
@@ -143,6 +166,7 @@ _Static_assert(offsetof(EXTI_TypeDef, PR) == 0x14, "EXTI PR offset");
 _Static_assert(offsetof(NVIC_TypeDef, IPR) == 0x300, "NVIC IPR offset");
 _Static_assert(offsetof(SCB_TypeDef, BFAR) == 0x38, "SCB BFAR offset");
 _Static_assert(offsetof(USART_TypeDef,GTPR) == 0x18, "UART GTPR offset");
+_Static_assert(offsetof(TIM_TypeDef, CCR1) == 0x34, "TIM CCR1 offset");
 
 /* Place each layout at its base address */
 #define GPIOA  ((GPIO_TypeDef *)GPIOA_BASE)
@@ -155,6 +179,9 @@ _Static_assert(offsetof(USART_TypeDef,GTPR) == 0x18, "UART GTPR offset");
 #define EXTI   ((EXTI_TypeDef *)EXTI_BASE)
 #define NVIC   ((NVIC_TypeDef *)NVIC_BASE)
 #define USART2 ((USART_TypeDef *)USART2_BASE)
+#define TIM2 ((TIM_TypeDef *)TIM2_BASE)
+#define TIM6 ((TIM_TypeDef *)TIM6_BASE)
+
 /* Bit masks (your Part C answers) */
 #define RCC_AHB1ENR_GPIOAEN   (1U << 0)
 #define RCC_AHB1ENR_GPIOCEN   (1U << 2)
@@ -231,5 +258,20 @@ _Static_assert(offsetof(USART_TypeDef,GTPR) == 0x18, "UART GTPR offset");
 #define USART_SR_ORE   (1U << 3)
 #define USART_CR1_RXNEIE (1U << 5)
 #define USART2_IRQn 38U
+
+/* RCC_APB1ENR: timer clocks */
+#define RCC_APB1ENR_TIM2EN   (1U << 0)
+#define RCC_APB1ENR_TIM6EN   (1U << 4)
+
+/* Timers */
+#define TIM_CR1_CEN          (1U << 0)     /* counter on                    */
+#define TIM_CR1_ARPE         (1U << 7)     /* new ARR waits for the update  */
+#define TIM_DIER_UIE         (1U << 0)     /* interrupt at every update     */
+#define TIM_SR_UIF           (1U << 0)     /* the counter started over      */
+#define TIM_EGR_UG           (1U << 0)     /* make an update happen now     */
+#define TIM_CCMR1_OC1PE      (1U << 3)     /* new CCR1 waits for the update */
+#define TIM_CCMR1_OC1M_PWM1  (6U << 4)     /* 110 = PWM mode 1              */
+#define TIM_CCER_CC1E        (1U << 0)     /* channel 1 drives the pin      */
+#define TIM6_DAC_IRQn        54U
 
 #endif /* STM32F446_H_ */
